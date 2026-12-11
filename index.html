@@ -1,0 +1,186 @@
+
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JAQUELINE AI</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #101020;
+  color: white;
+}
+
+header {
+  background: linear-gradient(120deg,#5425a8,#161b55);
+  padding: 20px;
+  text-align: center;
+}
+
+header h1 {
+  margin: 0;
+  color: #e3c5ff;
+}
+
+header p {
+  margin-bottom: 0;
+  color: #ddd;
+}
+
+#chat {
+  height: 65vh;
+  overflow-y: auto;
+  padding: 15px;
+}
+
+.message {
+  padding: 12px;
+  margin: 10px 0;
+  border-radius: 12px;
+  max-width: 85%;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.user {
+  background: #6336bc;
+  margin-left: auto;
+}
+
+.bot {
+  background: #272741;
+  margin-right: auto;
+}
+
+footer {
+  position: fixed;
+  bottom: 0;
+  width: 100%;
+  background: #17172b;
+  padding: 12px;
+  display: flex;
+  gap: 8px;
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  padding: 14px;
+  border-radius: 25px;
+  border: 1px solid #555;
+  background: #25253b;
+  color: white;
+  font-size: 16px;
+}
+
+button {
+  border: none;
+  border-radius: 25px;
+  background: #8b55df;
+  color: white;
+  padding: 12px 17px;
+  font-weight: bold;
+}
+
+#welcome {
+  text-align: center;
+  color: #c9b5ee;
+  padding: 25px 10px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>💜 JAQUELINE AI</h1>
+  <p>Your Smart AI Assistant</p>
+</header>
+
+<div id="chat">
+  <div id="welcome">
+    <h2>Karibu JAQUELINE AI!</h2>
+    <p>Niulize swali lolote. Nipo tayari kukusaidia.</p>
+  </div>
+</div>
+
+<footer>
+  <input
+    id="message"
+    type="text"
+    placeholder="Andika ujumbe hapa..."
+  >
+  <button id="send">Tuma</button>
+</footer>
+
+<script>
+const chat = document.getElementById("chat");
+const input = document.getElementById("message");
+const send = document.getElementById("send");
+
+function addMessage(text, type) {
+  const welcome = document.getElementById("welcome");
+  if (welcome) welcome.remove();
+
+  const div = document.createElement("div");
+  div.className = "message " + type;
+  div.textContent = text;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+  return div;
+}
+
+async function sendMessage() {
+  const message = input.value.trim();
+
+  if (!message) return;
+
+  addMessage(message, "user");
+  input.value = "";
+  send.disabled = true;
+
+  const loading = addMessage("JAQUELINE AI inafikiria...", "bot");
+
+  try {
+    const response = await fetch("/api/chat", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ message })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Kuna tatizo.");
+    }
+
+    loading.textContent = data.reply || "Hakuna jibu lililopatikana.";
+
+  } catch (error) {
+    loading.textContent = "Samahani: " + error.message;
+  } finally {
+    send.disabled = false;
+    input.focus();
+  }
+}
+
+send.addEventListener("click", sendMessage);
+
+input.addEventListener("keydown", function(event) {
+  if (event.key === "Enter") {
+    sendMessage();
+  }
+});
+</script>
+
+</body>
+</html>
